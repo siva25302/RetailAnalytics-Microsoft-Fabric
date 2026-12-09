@@ -1,0 +1,17 @@
+# Reproduction guide
+
+## Local walkthrough
+
+1. Open the [six-page rendered PDF](../report/media/RetailAnalytics_BusinessIntelligence.pdf).
+2. Run **python data/sample/check_sample.py** from the repository root with Python 3. The check uses only the standard library and compares selected fixture metrics with independently written SQLite aggregations. Sample expectations are documented in the [data guide](../data/sample/README.md).
+3. Follow the [measure definitions](../semantic/Business_KPI_Measures.dax) and [SQL reference](../semantic/validation/Business_KPI_SQL_Validation.sql) to compare production-release metric logic by grain and context.
+
+## Independent Fabric environment
+
+1. Provision your own Fabric workspace with Spark Lakehouses, Warehouse and Power BI authoring access. Create Bronze Delta tables with the seven [input schemas](../data/sample/README.md). For a sample walkthrough stage the supplied CSVs with explicit casts matching the notebook table specifications, including nullable PromotionID. To mirror the original topology, configure three Dataflows Gen2 for local SQL, Azure SQL and file sources using your own credentials.
+2. Profile Bronze using the [Bronze SQL](../engineering/bronze/Bronze_Validation_Queries.sql). Configure Silver notebooks with your workspace name, workspace ID, Lakehouse IDs and actual pinned Delta versions. Supply an evaluation timestamp and required predecessor summaries matching the notebook parameter cells. Validate Customers first, then Products, Stores and Promotions, then Sales, Returns and Targets as dependencies allow. The included notebooks are dry-run variants. Build Silver business and quarantine outputs from the accepted/rejected contracts with the lineage columns expected by Gold.
+3. Create Warehouse control and business tables, load dimensions, apply Type 1 and Type 2 processing, build expected fact mappings and load facts, then validate. Use the [Gold batches](../engineering/gold) with a shared Warehouse SQL session and transaction, and supply the variables and temp-table contracts referenced in the batches. Adapt cross-item Lakehouse names, as-of time, source lineage inputs and guard values to your own run. The source-stage Silver publication orchestrator and Gold controller are excluded. The scripts document the implemented logic and require integration in your environment.
+4. In a Direct Lake-capable authoring environment, set the included model template’s OneLake workspace and Warehouse placeholders to your items. Configure access and refresh the imported date table and frame the Direct Lake partitions. Use the PBIP entry point to inspect the report and rebind to your model where required by the client. The published report used the data and measures of the original release, so its filters and bookmarks may require adjustment for your representative sample.
+5. Run the [Warehouse SQL](../semantic/validation/Business_KPI_SQL_Validation.sql) and [DAX validation queries](../semantic/Business_KPI_DAX_Validation.dax) at matching filters. Set comparison tolerances and BLANK rules explicitly. Review the six rendered pages and verify interactive navigation, drillthrough, reset and hover behavior in your own environment.
+
+The historical release counts and findings require the original full synthetic build. The local fixture exercises selected business logic and can be reviewed without provisioning Fabric.

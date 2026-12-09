@@ -1,0 +1,3 @@
+ReturnID,SalesID,ReturnDate,CustomerID,ProductID,ReturnQuantity,ReturnReason,RefundAmount
+DEMO-R01,DEMO-X05,2026-06-20,DEMO-C02,DEMO-P02,1,Damaged,76
+DEMO-R02,DEMO-X06,2026-07-03,DEMO-C03,DEMO-P03,1,Changed Mind,16

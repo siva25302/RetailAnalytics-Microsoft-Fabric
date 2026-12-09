@@ -1,0 +1,3 @@
+StoreID,StoreName,City,State,Region,StoreType,OpeningDate
+DEMO-S01,Demo Store 01,Chennai,Tamil Nadu,South,Mall,2023-01-01
+DEMO-S02,Demo Store 02,Bengaluru,Karnataka,South,Standalone,2023-01-01

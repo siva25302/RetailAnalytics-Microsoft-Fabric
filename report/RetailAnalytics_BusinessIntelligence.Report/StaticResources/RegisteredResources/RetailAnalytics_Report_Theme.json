@@ -1,0 +1,41 @@
+{
+  "name": "RetailAnalytics - Cream Teal and Gold",
+  "dataColors": [
+    "#367C7A",
+    "#B4954A",
+    "#85A69C",
+    "#627E8F",
+    "#B46A5D",
+    "#A6B4A8",
+    "#6A8D92",
+    "#C5A361"
+  ],
+  "background": "#FAF6EC",
+  "foreground": "#243B3A",
+  "tableAccent": "#367C7A",
+  "good": "#367C7A",
+  "neutral": "#B4954A",
+  "bad": "#B46A5D",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI",
+      "fontSize": 14,
+      "color": "#243B3A"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#243B3A"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#465955"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 28,
+      "color": "#243B3A"
+    }
+  }
+}

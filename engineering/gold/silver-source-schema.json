@@ -1,0 +1,69 @@
+{
+  "Customers": {
+    "CustomerID": "string",
+    "CustomerName": "string",
+    "Gender": "string",
+    "Age": "integer",
+    "City": "string",
+    "State": "string",
+    "Country": "string",
+    "SignupDate": "timestamp",
+    "Segment": "string"
+  },
+  "Products": {
+    "ProductID": "string",
+    "ProductName": "string",
+    "Category": "string",
+    "SubCategory": "string",
+    "Brand": "string",
+    "UnitCost": "decimal(38,10)",
+    "UnitPrice": "decimal(38,10)"
+  },
+  "Stores": {
+    "StoreID": "string",
+    "StoreName": "string",
+    "City": "string",
+    "State": "string",
+    "Region": "string",
+    "StoreType": "string",
+    "OpeningDate": "date"
+  },
+  "Promotions": {
+    "PromotionID": "string",
+    "PromotionName": "string",
+    "PromotionType": "string",
+    "StartDate": "date",
+    "EndDate": "date",
+    "DiscountPercent": "decimal(9,6)"
+  },
+  "Sales": {
+    "SalesID": "string",
+    "Date": "timestamp",
+    "CustomerID": "string",
+    "ProductID": "string",
+    "StoreID": "string",
+    "PromotionID": "string",
+    "Quantity": "long",
+    "UnitPrice": "decimal(34,6)",
+    "Discount": "decimal(34,6)",
+    "SalesAmount": "decimal(34,6)",
+    "CostAmount": "decimal(34,6)"
+  },
+  "Targets": {
+    "Month": "date",
+    "StoreID": "string",
+    "SalesTarget": "decimal(19,4)",
+    "ProfitTarget": "decimal(19,4)",
+    "CustomerTarget": "long"
+  },
+  "Returns": {
+    "ReturnID": "string",
+    "SalesID": "string",
+    "ReturnDate": "date",
+    "CustomerID": "string",
+    "ProductID": "string",
+    "ReturnQuantity": "long",
+    "ReturnReason": "string",
+    "RefundAmount": "decimal(19,4)"
+  }
+}

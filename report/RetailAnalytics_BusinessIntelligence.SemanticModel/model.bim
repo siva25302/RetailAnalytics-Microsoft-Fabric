@@ -1,0 +1,2178 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "description": "RetailAnalytics foundation; SM-STORAGE-v1 composite storage explicitly approved, subject to runtime validation.",
+    "discourageImplicitMeasures": true,
+    "expressions": [
+      {
+        "name": "DirectLake - Gold",
+        "expression": "let Source = AzureStorage.DataLake(\"https://onelake.dfs.fabric.microsoft.com/REPLACE_WORKSPACE_ID/REPLACE_GOLD_WAREHOUSE_ID\", [HierarchicalNavigation=true]) in Source",
+        "kind": "m"
+      }
+    ],
+    "relationships": [
+      {
+        "name": "DimCustomer_FactSales_CustomerKey",
+        "fromColumn": "CustomerKey",
+        "fromTable": "FactSales",
+        "toColumn": "CustomerKey",
+        "toTable": "DimCustomer"
+      },
+      {
+        "name": "DimProduct_FactSales_ProductKey",
+        "fromColumn": "ProductKey",
+        "fromTable": "FactSales",
+        "toColumn": "ProductKey",
+        "toTable": "DimProduct"
+      },
+      {
+        "name": "DimStore_FactSales_StoreKey",
+        "fromColumn": "StoreKey",
+        "fromTable": "FactSales",
+        "toColumn": "StoreKey",
+        "toTable": "DimStore"
+      },
+      {
+        "name": "DimPromotion_FactSales_PromotionKey",
+        "fromColumn": "PromotionKey",
+        "fromTable": "FactSales",
+        "toColumn": "PromotionKey",
+        "toTable": "DimPromotion"
+      },
+      {
+        "name": "DimDate_FactSales_DateKey",
+        "fromColumn": "DateKey",
+        "fromTable": "FactSales",
+        "toColumn": "DateKey",
+        "toTable": "DimDate"
+      },
+      {
+        "name": "DimCustomer_FactReturns_CustomerKey",
+        "fromColumn": "CustomerKey",
+        "fromTable": "FactReturns",
+        "toColumn": "CustomerKey",
+        "toTable": "DimCustomer"
+      },
+      {
+        "name": "DimProduct_FactReturns_ProductKey",
+        "fromColumn": "ProductKey",
+        "fromTable": "FactReturns",
+        "toColumn": "ProductKey",
+        "toTable": "DimProduct"
+      },
+      {
+        "name": "DimStore_FactReturns_StoreKey",
+        "fromColumn": "StoreKey",
+        "fromTable": "FactReturns",
+        "toColumn": "StoreKey",
+        "toTable": "DimStore"
+      },
+      {
+        "name": "DimDate_FactReturns_ReturnDateKey",
+        "fromColumn": "ReturnDateKey",
+        "fromTable": "FactReturns",
+        "toColumn": "DateKey",
+        "toTable": "DimDate"
+      },
+      {
+        "name": "DimStore_FactTargets_StoreKey",
+        "fromColumn": "StoreKey",
+        "fromTable": "FactTargets",
+        "toColumn": "StoreKey",
+        "toTable": "DimStore"
+      },
+      {
+        "name": "DimDate_FactTargets_MonthDateKey",
+        "fromColumn": "MonthDateKey",
+        "fromTable": "FactTargets",
+        "toColumn": "DateKey",
+        "toTable": "DimDate"
+      }
+    ],
+    "tables": [
+      {
+        "name": "DimDate",
+        "columns": [
+          {
+            "name": "DateKey",
+            "dataType": "int64",
+            "description": "YYYYMMDD; 0 Unknown",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "isUnique": true,
+            "sourceColumn": "DateKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "description": "Gregorian calendar; no fiscal rules",
+            "displayFolder": "Business attributes",
+            "formatString": "yyyy-MM-dd",
+            "isKey": true,
+            "isUnique": true,
+            "sourceColumn": "Date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "description": "Gregorian calendar; no fiscal rules",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "sourceColumn": "Year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quarter",
+            "dataType": "int64",
+            "description": "Gregorian calendar; no fiscal rules",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "sourceColumn": "Quarter",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthNumber",
+            "dataType": "int64",
+            "description": "Gregorian calendar; no fiscal rules",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "sourceColumn": "MonthNumber",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthName",
+            "dataType": "string",
+            "description": "Gregorian calendar; no fiscal rules",
+            "displayFolder": "Business attributes",
+            "sortByColumn": "MonthNumber",
+            "sourceColumn": "MonthName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "YearMonth",
+            "dataType": "string",
+            "description": "Gregorian calendar; no fiscal rules",
+            "displayFolder": "Business attributes",
+            "sortByColumn": "YearMonthSort",
+            "sourceColumn": "YearMonth",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "YearMonthSort",
+            "dataType": "int64",
+            "description": "Gregorian calendar; no fiscal rules",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "sourceColumn": "YearMonthSort",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DayOfWeek",
+            "dataType": "int64",
+            "description": "Gregorian calendar; no fiscal rules",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "sourceColumn": "DayOfWeek",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DayName",
+            "dataType": "string",
+            "description": "Gregorian calendar; no fiscal rules",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "DayName",
+            "summarizeBy": "none"
+          }
+        ],
+        "dataCategory": "Time",
+        "description": "Gregorian calendar excluding technical DateKey 0; imported valid Warehouse dates only.",
+        "hierarchies": [
+          {
+            "name": "Calendar",
+            "levels": [
+              {
+                "name": "Year",
+                "column": "Year",
+                "ordinal": 0
+              },
+              {
+                "name": "Quarter",
+                "column": "Quarter",
+                "ordinal": 1
+              },
+              {
+                "name": "MonthName",
+                "column": "MonthName",
+                "ordinal": 2
+              },
+              {
+                "name": "Date",
+                "column": "Date",
+                "ordinal": 3
+              }
+            ]
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimDate",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                " Source = Fabric.Warehouse([]),",
+                " Workspace = Source{[workspaceId=\"REPLACE_WORKSPACE_ID\"]}[Data],",
+                " Warehouse = Workspace{[warehouseId=\"REPLACE_GOLD_WAREHOUSE_ID\"]}[Data],",
+                " Calendar = Warehouse{[Schema=\"dbo\",Item=\"DimDate\"]}[Data],",
+                " ValidCalendar = Table.SelectRows(Calendar, each [DateKey] <> 0 and [Date] <> null)",
+                "in ValidCalendar"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "FactSales",
+        "columns": [
+          {
+            "name": "SalesKey",
+            "dataType": "int64",
+            "description": "Persistent transactional allocation; unchanged reruns retain key",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "isUnique": true,
+            "sourceColumn": "SalesKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SalesID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "SalesID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "yyyy-MM-dd HH:mm:ss.ffffff",
+            "sourceColumn": "Date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "CustomerID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProductID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "ProductID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StoreID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "StoreID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PromotionID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "PromotionID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quantity",
+            "dataType": "int64",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "sourceColumn": "Quantity",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "UnitPrice",
+            "dataType": "decimal",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "#,##0.0000",
+            "sourceColumn": "UnitPrice",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Discount",
+            "dataType": "decimal",
+            "description": "Recorded discount value, preserved as supplied; no monetary interpretation or recalculation is approved.",
+            "displayFolder": "Business attributes",
+            "formatString": "#,##0.0000",
+            "sourceColumn": "Discount",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SalesAmount",
+            "dataType": "decimal",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "#,##0.0000",
+            "sourceColumn": "SalesAmount",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CostAmount",
+            "dataType": "decimal",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "#,##0.0000",
+            "sourceColumn": "CostAmount",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerKey",
+            "dataType": "int64",
+            "description": "Validated conformed dimension lookup",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "CustomerKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProductKey",
+            "dataType": "int64",
+            "description": "Validated conformed dimension lookup",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "ProductKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StoreKey",
+            "dataType": "int64",
+            "description": "Validated conformed dimension lookup",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "StoreKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PromotionKey",
+            "dataType": "int64",
+            "description": "Validated conformed dimension lookup",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "PromotionKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DateKey",
+            "dataType": "int64",
+            "description": "UTC sale / return calendar date / first-of-month target",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "DateKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerBaselineAttributed",
+            "dataType": "boolean",
+            "description": "True means pre-observation initial-baseline Customer attribution, not verified historical attributes.",
+            "displayFolder": "Diagnostics",
+            "sourceColumn": "CustomerBaselineAttributed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProductBaselineAttributed",
+            "dataType": "boolean",
+            "description": "True means pre-observation initial-baseline Product attribution, not verified historical attributes.",
+            "displayFolder": "Diagnostics",
+            "sourceColumn": "ProductBaselineAttributed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceWarningCodesJson",
+            "dataType": "string",
+            "description": "Native Silver warning evidence preserved as JSON text; hidden due to high cardinality. Use boolean warning flags for routine analysis.",
+            "displayFolder": "Diagnostics",
+            "isHidden": true,
+            "sourceColumn": "SourceWarningCodesJson",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRecordID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRecordID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRecordHash",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRecordHash",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SilverBatchID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SilverBatchID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "BronzeDeltaVersion",
+            "dataType": "int64",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "BronzeDeltaVersion",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SilverDeltaVersion",
+            "dataType": "int64",
+            "description": "Verified Silver Delta snapshot version; separate from Bronze lineage",
+            "displayFolder": "Lineage",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "SilverDeltaVersion",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRuleVersion",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRuleVersion",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceProcessedAtUTC",
+            "dataType": "dateTime",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "formatString": "yyyy-MM-dd HH:mm:ss.ffffff",
+            "isHidden": true,
+            "sourceColumn": "SourceProcessedAtUTC",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "GoldBatchID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "GoldBatchID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PromotionPeriodWarning",
+            "dataType": "boolean",
+            "description": "Membership of preserved array",
+            "displayFolder": "Diagnostics",
+            "sourceColumn": "PromotionPeriodWarning",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PromotionDiscountWarning",
+            "dataType": "boolean",
+            "description": "Membership of preserved array",
+            "displayFolder": "Diagnostics",
+            "sourceColumn": "PromotionDiscountWarning",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "OtherSourceWarning",
+            "dataType": "boolean",
+            "description": "Membership of preserved array",
+            "displayFolder": "Diagnostics",
+            "sourceColumn": "OtherSourceWarning",
+            "summarizeBy": "none"
+          }
+        ],
+        "description": "One recorded SalesID per row, not an assumed order. Recorded financial values and warning flags are preserved.",
+        "measures": [
+          {
+            "name": "Recorded Sales Amount",
+            "description": "Recorded source sales amount; no recalculation or currency assumption.",
+            "displayFolder": "Foundation",
+            "expression": "SUM(FactSales[SalesAmount])",
+            "formatString": "#,##0.0000"
+          },
+          {
+            "name": "Sales Record Count",
+            "description": "Recorded sales rows; not an order count.",
+            "displayFolder": "Foundation",
+            "expression": "COUNTROWS(FactSales)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Total Quantity Sold",
+            "description": "Signed recorded quantities.",
+            "displayFolder": "Foundation",
+            "expression": "SUM(FactSales[Quantity])",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Distinct Purchasing Customers",
+            "description": "Distinct purchasing business identifiers across SCD versions; no assertion of household/customer deduplication.",
+            "displayFolder": "Foundation",
+            "expression": "DISTINCTCOUNTNOBLANK(FactSales[CustomerID])",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Sales Warning Record Count",
+            "description": "Distinct warned rows using logical OR; overlapping warning flags are not added.",
+            "displayFolder": "Foundation\\Warnings",
+            "expression": "COUNTROWS(FILTER(FactSales, FactSales[PromotionPeriodWarning] = TRUE() || FactSales[PromotionDiscountWarning] = TRUE() || FactSales[OtherSourceWarning] = TRUE()))",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Sales Warning Record %",
+            "description": "Fraction of visible sales rows with at least one warning.",
+            "displayFolder": "Foundation\\Warnings",
+            "expression": "DIVIDE([Sales Warning Record Count], [Sales Record Count])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "KPI Data Start Date",
+            "description": "Global earliest observed sale; not a claim of business inception.",
+            "displayFolder": "00 - KPI Technical Helpers",
+            "expression": "VAR d=CALCULATE(MIN(FactSales[Date]),REMOVEFILTERS()) RETURN DATE(YEAR(d),MONTH(d),DAY(d))",
+            "formatString": "yyyy-MM-dd",
+            "isHidden": true
+          },
+          {
+            "name": "KPI Data Through Date",
+            "description": "Global maximum observed sale; observation watermark, not independently certified ingestion completeness.",
+            "displayFolder": "00 - KPI Technical Helpers",
+            "expression": "VAR d=CALCULATE(MAX(FactSales[Date]),REMOVEFILTERS()) RETURN DATE(YEAR(d),MONTH(d),DAY(d))",
+            "formatString": "yyyy-MM-dd",
+            "isHidden": true
+          },
+          {
+            "name": "KPI Period Start",
+            "description": "Current selected interval intersected with observed global sales window.",
+            "displayFolder": "00 - KPI Technical Helpers",
+            "expression": "VAR d=MAX(MIN(DimDate[Date]),[KPI Data Start Date]) VAR e=MIN(MAX(DimDate[Date]),[KPI Data Through Date]) RETURN IF(d<=e,d)",
+            "formatString": "yyyy-MM-dd",
+            "isHidden": true
+          },
+          {
+            "name": "KPI Period End",
+            "description": "Current interval end clipped to global observed watermark, retaining attribute selections.",
+            "displayFolder": "00 - KPI Technical Helpers",
+            "expression": "VAR d=MAX(MIN(DimDate[Date]),[KPI Data Start Date]) VAR e=MIN(MAX(DimDate[Date]),[KPI Data Through Date]) RETURN IF(d<=e,e)",
+            "formatString": "yyyy-MM-dd",
+            "isHidden": true
+          },
+          {
+            "name": "KPI Contiguous Period",
+            "description": "Reject discontinuous date membership in growth, customer-period and rolling calculations.",
+            "displayFolder": "00 - KPI Technical Helpers",
+            "expression": "VAR s=[KPI Period Start] VAR e=[KPI Period End] RETURN NOT ISBLANK(s) && COUNTROWS(FILTER(VALUES(DimDate[Date]),DimDate[Date]>=s && DimDate[Date]<=e))=DATEDIFF(s,e,DAY)+1",
+            "formatString": "General",
+            "isHidden": true
+          },
+          {
+            "name": "KPI YoY Start",
+            "description": "YoY supports one selected calendar year or a contiguous within-year interval; no missing-history comparisons.",
+            "displayFolder": "00 - KPI Technical Helpers",
+            "expression": "VAR s=[KPI Period Start] VAR e=[KPI Period End] VAR p=EDATE(s,-12) RETURN IF([KPI Contiguous Period] && YEAR(s)=YEAR(e) && p>=[KPI Data Start Date],p)",
+            "formatString": "yyyy-MM-dd",
+            "isHidden": true
+          },
+          {
+            "name": "KPI YoY End",
+            "description": "Full-month end aligns to full prior-year month; partial end uses comparable prior-year date.",
+            "displayFolder": "00 - KPI Technical Helpers",
+            "expression": "VAR s=[KPI YoY Start] VAR e=[KPI Period End] RETURN IF(NOT ISBLANK(s),IF(e=EOMONTH(e,0),EOMONTH(e,-12),EDATE(e,-12)))",
+            "formatString": "yyyy-MM-dd",
+            "isHidden": true
+          },
+          {
+            "name": "KPI MoM Start",
+            "description": "MoM supports one contiguous calendar month; not an arbitrary multi-month shift.",
+            "displayFolder": "00 - KPI Technical Helpers",
+            "expression": "VAR s=[KPI Period Start] VAR e=[KPI Period End] VAR p=EDATE(s,-1) RETURN IF([KPI Contiguous Period] && YEAR(s)=YEAR(e) && MONTH(s)=MONTH(e) && p>=[KPI Data Start Date],p)",
+            "formatString": "yyyy-MM-dd",
+            "isHidden": true
+          },
+          {
+            "name": "KPI MoM End",
+            "description": "Complete selected month compares to complete prior month; partial month uses comparable cutoff.",
+            "displayFolder": "00 - KPI Technical Helpers",
+            "expression": "VAR p=[KPI MoM Start] VAR e=[KPI Period End] RETURN IF(NOT ISBLANK(p),IF(e=EOMONTH(e,0),EOMONTH(e,-1),EDATE(e,-1)))",
+            "formatString": "yyyy-MM-dd",
+            "isHidden": true
+          },
+          {
+            "name": "KPI Target Context Supported",
+            "description": "Only complete selected calendar months, optionally Store; suppress Product/Customer/Promotion and direct-fact filters; no daily allocation.",
+            "displayFolder": "00 - KPI Technical Helpers",
+            "expression": [
+              "VAR SelectedDates=FILTER(VALUES(DimDate[Date]),NOT ISBLANK(DimDate[Date]))",
+              "VAR ExpectedDays=SUMX(FILTER(VALUES(DimDate[YearMonth]),NOT ISBLANK(DimDate[YearMonth])),DAY(EOMONTH(CALCULATE(MAX(DimDate[Date])),0)))",
+              "RETURN COUNTROWS(SelectedDates)=ExpectedDays && NOT ISINSCOPE(DimDate[Date]) && NOT ISCROSSFILTERED(DimProduct) && NOT ISCROSSFILTERED(DimCustomer) && NOT ISCROSSFILTERED(DimPromotion) && NOT ISFILTERED(FactSales) && NOT ISFILTERED(FactReturns)"
+            ],
+            "formatString": "General",
+            "isHidden": true
+          },
+          {
+            "name": "KPI Last Complete Month End",
+            "description": "Last calendar month end fully observed before selected cutoff; no partial-month forecasting.",
+            "displayFolder": "00 - KPI Technical Helpers",
+            "expression": "VAR e=[KPI Period End] RETURN IF([KPI Contiguous Period],IF(e=EOMONTH(e,0),e,EOMONTH(e,-1)))",
+            "formatString": "yyyy-MM-dd",
+            "isHidden": true
+          },
+          {
+            "name": "Average Sales per Record",
+            "description": "Recorded sales per SalesID row; not average order value.",
+            "displayFolder": "02 - Sales Performance",
+            "expression": "DIVIDE(CONVERT([Recorded Sales Amount],DOUBLE),[Sales Record Count])",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Average Sales per Unit",
+            "description": "Weighted ratio of recorded sales to signed sold units; not an unweighted unit-price average.",
+            "displayFolder": "02 - Sales Performance",
+            "expression": "DIVIDE(CONVERT([Recorded Sales Amount],DOUBLE),[Total Quantity Sold])",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Sales per Customer",
+            "description": "Recorded amount per distinct stable purchasing CustomerID in current context.",
+            "displayFolder": "02 - Sales Performance",
+            "expression": "DIVIDE(CONVERT([Recorded Sales Amount],DOUBLE),[Distinct Purchasing Customers])",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Units per Customer",
+            "description": "Signed recorded units per distinct purchasing CustomerID.",
+            "displayFolder": "02 - Sales Performance",
+            "expression": "DIVIDE([Total Quantity Sold],[Distinct Purchasing Customers])",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Data Through Date",
+            "description": "Global last observed Sales date; use as visible data-freshness disclosure.",
+            "displayFolder": "02 - Sales Performance",
+            "expression": "[KPI Data Through Date]",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "Reporting Period Status",
+            "description": "Observed calendar coverage only; does not certify source ingestion completeness.",
+            "displayFolder": "02 - Sales Performance",
+            "expression": "VAR s=[KPI Period Start] VAR e=[KPI Period End] RETURN IF(ISBLANK(s),\"Outside observed window\",IF(NOT [KPI Contiguous Period],\"Discontinuous selection\",IF(YEAR(s)<>YEAR(e),\"Multiple years: growth suppressed\",IF(MONTH(s)=MONTH(e),IF(DAY(s)=1 && e=EOMONTH(e,0),\"Complete observed month\",\"Partial month\"),IF(s=DATE(YEAR(s),1,1) && e=DATE(YEAR(e),12,31),\"Complete observed year\",\"Partial year / selected interval\")))))",
+            "formatString": "General"
+          },
+          {
+            "name": "Previous Year Sales",
+            "description": "Prior-year amount for exact comparable selected interval; BLANK if prior history unavailable or multiple years/discontinuous dates selected.",
+            "displayFolder": "03 - Sales Growth",
+            "expression": "VAR s=[KPI YoY Start] VAR e=[KPI YoY End] RETURN IF(NOT ISBLANK(s),CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)))",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "YoY Sales Variance",
+            "description": "Current recorded sales less comparable prior-year recorded sales.",
+            "displayFolder": "03 - Sales Growth",
+            "expression": "VAR p=[Previous Year Sales] RETURN IF(NOT ISBLANK(p),[Recorded Sales Amount]-p)",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "YoY Sales Growth %",
+            "description": "Comparable YoY variance divided by prior sales; zero/unavailable denominator returns BLANK.",
+            "displayFolder": "03 - Sales Growth",
+            "expression": "DIVIDE([YoY Sales Variance],[Previous Year Sales])",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Previous Month Sales",
+            "description": "Comparable prior-month amount for a single selected month; full month aligns to full prior month.",
+            "displayFolder": "03 - Sales Growth",
+            "expression": "VAR s=[KPI MoM Start] VAR e=[KPI MoM End] RETURN IF(NOT ISBLANK(s),CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)))",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "MoM Sales Growth %",
+            "description": "Comparable single-month growth; unavailable/zero prior returns BLANK.",
+            "displayFolder": "03 - Sales Growth",
+            "expression": "VAR p=[Previous Month Sales] RETURN IF(NOT ISBLANK(p),DIVIDE([Recorded Sales Amount]-p,p))",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "YTD Sales",
+            "description": "Calendar YTD through selected cutoff clipped to observed watermark; ignores earlier date filters, retains business dimensions.",
+            "displayFolder": "03 - Sales Growth",
+            "expression": "VAR e=[KPI Period End] RETURN IF(NOT ISBLANK(e) && [KPI Contiguous Period],CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],DATE(YEAR(e),1,1),e)))",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Previous Year YTD Sales",
+            "description": "Previous calendar YTD through aligned cutoff, including whole prior month when current cutoff is month end.",
+            "displayFolder": "03 - Sales Growth",
+            "expression": "VAR e=[KPI Period End] VAR pe=IF(e=EOMONTH(e,0),EOMONTH(e,-12),EDATE(e,-12)) VAR ps=DATE(YEAR(e)-1,1,1) RETURN IF(NOT ISBLANK(e) && [KPI Contiguous Period] && ps>=[KPI Data Start Date],CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],ps,pe)))",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "YTD Growth %",
+            "description": "YTD versus same cutoff prior year; missing/zero comparison is BLANK.",
+            "displayFolder": "03 - Sales Growth",
+            "expression": "VAR p=[Previous Year YTD Sales] RETURN IF(NOT ISBLANK(p),DIVIDE([YTD Sales]-p,p))",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Previous Period Units",
+            "description": "YoY comparable units; driver comparison uses the same interval as Previous Year Sales.",
+            "displayFolder": "04 - Sales Drivers",
+            "expression": "VAR s=[KPI YoY Start] VAR e=[KPI YoY End] RETURN IF(NOT ISBLANK(s),CALCULATE([Total Quantity Sold],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)))",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Units Growth %",
+            "description": "YoY comparable signed-unit growth.",
+            "displayFolder": "04 - Sales Drivers",
+            "expression": "VAR p=[Previous Period Units] RETURN IF(NOT ISBLANK(p),DIVIDE([Total Quantity Sold]-p,p))",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Previous Period Average Sales per Unit",
+            "description": "Prior weighted recorded sales per signed unit, comparable YoY interval.",
+            "displayFolder": "04 - Sales Drivers",
+            "expression": "DIVIDE(CONVERT([Previous Year Sales],DOUBLE),[Previous Period Units])",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Average Sales per Unit Growth %",
+            "description": "Weighted average/mix change, not causal pure-price growth.",
+            "displayFolder": "04 - Sales Drivers",
+            "expression": "VAR p=[Previous Period Average Sales per Unit] RETURN IF(NOT ISBLANK(p),DIVIDE([Average Sales per Unit]-p,p))",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Volume Effect",
+            "description": "(U1-U0)*P0 for comparable YoY period; requires both weighted unit bases nonzero.",
+            "displayFolder": "04 - Sales Drivers",
+            "expression": "VAR p=[Previous Period Average Sales per Unit] RETURN IF(NOT ISBLANK(p) && [Previous Period Units]<>0 && [Total Quantity Sold]<>0,([Total Quantity Sold]-[Previous Period Units])*p)",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Price/Mix Effect",
+            "description": "U1*(P1-P0), includes product/customer mix and recorded-value effects; not pure price causality.",
+            "displayFolder": "04 - Sales Drivers",
+            "expression": "VAR p=[Previous Period Average Sales per Unit] RETURN IF(NOT ISBLANK(p) && [Previous Period Units]<>0 && [Total Quantity Sold]<>0,[Total Quantity Sold]*([Average Sales per Unit]-p))",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Driver Reconciliation Difference",
+            "description": "Diagnostic: should be zero within 0.001 recorded amount units at tested grain.",
+            "displayFolder": "04 - Sales Drivers",
+            "expression": "IF(NOT ISBLANK([Volume Effect]) && NOT ISBLANK([Price/Mix Effect]),[YoY Sales Variance]-[Volume Effect]-[Price/Mix Effect])",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Product Sales Contribution %",
+            "description": "Share of selected DimProduct sales; removes visual row dimension attributes while retaining external selections and other dimensions.",
+            "displayFolder": "05 - Contribution and Ranking",
+            "expression": "DIVIDE([Recorded Sales Amount],CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct)))",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Store Sales Contribution %",
+            "description": "Share of selected DimStore sales; removes visual row dimension attributes while retaining external selections and other dimensions.",
+            "displayFolder": "05 - Contribution and Ranking",
+            "expression": "DIVIDE([Recorded Sales Amount],CALCULATE([Recorded Sales Amount],ALLSELECTED(DimStore)))",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Category Sales Contribution %",
+            "description": "Category share within externally selected categories, preserving other filters. Intended at Category grain.",
+            "displayFolder": "05 - Contribution and Ranking",
+            "expression": "DIVIDE([Recorded Sales Amount],CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct[Category])))",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Sales Variance Contribution",
+            "description": "Product contribution to selected YoY amount variance; denominator absolute below 0.01 returns BLANK; shares may be negative or exceed 100%.",
+            "displayFolder": "05 - Contribution and Ranking",
+            "expression": "VAR den=CALCULATE([YoY Sales Variance],ALLSELECTED(DimProduct)) RETURN IF(NOT ISBLANK([YoY Sales Variance]) && ABS(den)>=0.01,DIVIDE([YoY Sales Variance],den))",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Product Sales Rank",
+            "description": "Ordinal rank by recorded sales descending, stable business ID ascending for ties; BLANK at aggregate grain. External selections retained.",
+            "displayFolder": "05 - Contribution and Ranking",
+            "expression": [
+              "VAR Candidates=ADDCOLUMNS(VALUES(DimProduct[ProductID]),\"@Unused\",0)",
+              "VAR SelectedIDs=DISTINCT(SELECTCOLUMNS(ALLSELECTED(DimProduct),\"ID\",DimProduct[ProductID]))",
+              "VAR Scores=FILTER(ADDCOLUMNS(SelectedIDs,\"@Sales\",VAR SelectedBusinessID=[ID] RETURN CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct),TREATAS({SelectedBusinessID},DimProduct[ProductID]))),NOT ISBLANK([@Sales])) VAR currentID=SELECTEDVALUE(DimProduct[ProductID]) VAR currentSales=[Recorded Sales Amount] RETURN IF(HASONEVALUE(DimProduct[ProductID]) && NOT ISBLANK(currentSales),COUNTROWS(FILTER(Scores,[@Sales]>currentSales || ([@Sales]=currentSales && [ID]<=currentID))))"
+            ],
+            "formatString": "0"
+          },
+          {
+            "name": "Store Sales Rank",
+            "description": "Ordinal rank by recorded sales descending, stable business ID ascending for ties; BLANK at aggregate grain. External selections retained.",
+            "displayFolder": "05 - Contribution and Ranking",
+            "expression": [
+              "VAR Candidates=ADDCOLUMNS(VALUES(DimStore[StoreID]),\"@Unused\",0)",
+              "VAR SelectedIDs=DISTINCT(SELECTCOLUMNS(ALLSELECTED(DimStore),\"ID\",DimStore[StoreID]))",
+              "VAR Scores=FILTER(ADDCOLUMNS(SelectedIDs,\"@Sales\",VAR SelectedBusinessID=[ID] RETURN CALCULATE([Recorded Sales Amount],ALLSELECTED(DimStore),TREATAS({SelectedBusinessID},DimStore[StoreID]))),NOT ISBLANK([@Sales])) VAR currentID=SELECTEDVALUE(DimStore[StoreID]) VAR currentSales=[Recorded Sales Amount] RETURN IF(HASONEVALUE(DimStore[StoreID]) && NOT ISBLANK(currentSales),COUNTROWS(FILTER(Scores,[@Sales]>currentSales || ([@Sales]=currentSales && [ID]<=currentID))))"
+            ],
+            "formatString": "0"
+          },
+          {
+            "name": "Top N Product Sales",
+            "description": "Fixed Top 10 without adding a parameter table; ordinal ID tie-break limits to exactly ten selected business products.",
+            "displayFolder": "08 - Product Analytics",
+            "expression": [
+              "VAR Candidates=ADDCOLUMNS(VALUES(DimProduct[ProductID]),\"@Unused\",0)",
+              "VAR SelectedIDs=DISTINCT(SELECTCOLUMNS(ALLSELECTED(DimProduct),\"ID\",DimProduct[ProductID]))",
+              "VAR Scores=FILTER(ADDCOLUMNS(SelectedIDs,\"@Sales\",VAR SelectedBusinessID=[ID] RETURN CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct),TREATAS({SelectedBusinessID},DimProduct[ProductID]))),NOT ISBLANK([@Sales])) RETURN IF(HASONEVALUE(DimProduct[ProductID]),IF([Product Sales Rank]<=10,[Recorded Sales Amount]),SUMX(TOPN(10,Scores,[@Sales],DESC,[ID],ASC),[@Sales]))"
+            ],
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Cumulative Product Sales",
+            "description": "Cumulative selected-product sales ordered amount descending then business ID ascending; aggregate grain BLANK.",
+            "displayFolder": "08 - Product Analytics",
+            "expression": [
+              "VAR Candidates=ADDCOLUMNS(VALUES(DimProduct[ProductID]),\"@Unused\",0)",
+              "VAR SelectedIDs=DISTINCT(SELECTCOLUMNS(ALLSELECTED(DimProduct),\"ID\",DimProduct[ProductID]))",
+              "VAR Scores=FILTER(ADDCOLUMNS(SelectedIDs,\"@Sales\",VAR SelectedBusinessID=[ID] RETURN CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct),TREATAS({SelectedBusinessID},DimProduct[ProductID]))),NOT ISBLANK([@Sales])) VAR SelectedBusinessID=SELECTEDVALUE(DimProduct[ProductID]) VAR amt=[Recorded Sales Amount] RETURN IF(HASONEVALUE(DimProduct[ProductID]) && NOT ISBLANK(amt),SUMX(FILTER(Scores,[@Sales]>amt || ([@Sales]=amt && [ID]<=SelectedBusinessID)),[@Sales]))"
+            ],
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Cumulative Product Sales %",
+            "description": "Cumulative share of selected product sales; ratios respect external selections.",
+            "displayFolder": "08 - Product Analytics",
+            "expression": "DIVIDE([Cumulative Product Sales],CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct)))",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Product Pareto Class",
+            "description": "Positive-sales selected distribution only; include the product crossing the 80%/95% boundary in earlier class. Stable ID breaks ties.",
+            "displayFolder": "08 - Product Analytics",
+            "expression": [
+              "VAR Candidates=ADDCOLUMNS(VALUES(DimProduct[ProductID]),\"@Unused\",0)",
+              "VAR SelectedIDs=DISTINCT(SELECTCOLUMNS(ALLSELECTED(DimProduct),\"ID\",DimProduct[ProductID]))",
+              "VAR Scores=FILTER(ADDCOLUMNS(SelectedIDs,\"@Sales\",VAR SelectedBusinessID=[ID] RETURN CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct),TREATAS({SelectedBusinessID},DimProduct[ProductID]))),NOT ISBLANK([@Sales])) VAR total=SUMX(Scores,[@Sales]) VAR beforeShare=DIVIDE([Cumulative Product Sales]-[Recorded Sales Amount],total) RETURN IF(HASONEVALUE(DimProduct[ProductID]) && NOT ISBLANK([Cumulative Product Sales]) && total>0 && MINX(Scores,[@Sales])>=0,IF(beforeShare<0.8,\"A - first 80%\",IF(beforeShare<0.95,\"B - next 15%\",\"C - remainder\")))"
+            ],
+            "formatString": "General"
+          },
+          {
+            "name": "Sales Target",
+            "description": "Recorded monthly store-level sales target; full-month Store contexts only, unsupported filters return BLANK.",
+            "displayFolder": "06 - Actual vs Target",
+            "expression": "IF([KPI Target Context Supported],SUM(FactTargets[SalesTarget]))",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Profit Target",
+            "description": "Recorded monthly store-level profit target; full-month Store contexts only, unsupported filters return BLANK.",
+            "displayFolder": "06 - Actual vs Target",
+            "expression": "IF([KPI Target Context Supported],SUM(FactTargets[ProfitTarget]))",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Recorded Gross Profit",
+            "description": "Recorded SalesAmount less independently recorded CostAmount; analytical recorded gross spread, not certified accounting/net profit. No current Product cost substitution.",
+            "displayFolder": "06 - Actual vs Target",
+            "expression": "[Recorded Sales Amount]-SUM(FactSales[CostAmount])",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Gross Profit Margin %",
+            "description": "Recorded gross spread / recorded sales; not an audited accounting margin.",
+            "displayFolder": "06 - Actual vs Target",
+            "expression": "DIVIDE([Recorded Gross Profit],[Recorded Sales Amount])",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Sales Target Variance",
+            "description": "Recorded actual less eligible monthly sales target; inherits all target-grain safeguards.",
+            "displayFolder": "06 - Actual vs Target",
+            "expression": "VAR t=[Sales Target] RETURN IF(NOT ISBLANK(t),[Recorded Sales Amount]-t)",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Sales Target Achievement %",
+            "description": "Recorded actual / eligible monthly target; BLANK if unsupported or target zero/unavailable.",
+            "displayFolder": "06 - Actual vs Target",
+            "expression": "DIVIDE([Recorded Sales Amount],[Sales Target])",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Profit Target Variance",
+            "description": "Recorded actual less eligible monthly profit target; inherits all target-grain safeguards.",
+            "displayFolder": "06 - Actual vs Target",
+            "expression": "VAR t=[Profit Target] RETURN IF(NOT ISBLANK(t),[Recorded Gross Profit]-t)",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Profit Target Achievement %",
+            "description": "Recorded actual / eligible monthly target; BLANK if unsupported or target zero/unavailable.",
+            "displayFolder": "06 - Actual vs Target",
+            "expression": "DIVIDE([Recorded Gross Profit],[Profit Target])",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "New Customers",
+            "description": "Customers purchasing in context whose FIRST OBSERVED global purchase is within interval. Not true acquisition; history begins 2024-01-01.",
+            "displayFolder": "07 - Customer Analytics",
+            "expression": [
+              "VAR s=[KPI Period Start] VAR e=[KPI Period End]",
+              "VAR ids=VALUES(FactSales[CustomerID])",
+              "VAR NewIDs=FILTER(ids,VAR SelectedBusinessID=FactSales[CustomerID] VAR firstSale=CALCULATE(MIN(FactSales[Date]),REMOVEFILTERS(),TREATAS({SelectedBusinessID},FactSales[CustomerID])) RETURN firstSale>=s && firstSale<e+1)",
+              "RETURN IF([KPI Contiguous Period],COALESCE(COUNTROWS(NewIDs),0))"
+            ],
+            "formatString": "0"
+          },
+          {
+            "name": "Returning Customers",
+            "description": "Active stable business IDs with first observed purchase before selected period; disjoint from New Customers.",
+            "displayFolder": "07 - Customer Analytics",
+            "expression": "IF([KPI Contiguous Period],[Distinct Purchasing Customers]-[New Customers])",
+            "formatString": "0"
+          },
+          {
+            "name": "Previous Period Active Customers",
+            "description": "Distinct stable CustomerID in comparable prior-year interval, same business filters.",
+            "displayFolder": "07 - Customer Analytics",
+            "expression": "VAR s=[KPI YoY Start] VAR e=[KPI YoY End] RETURN IF(NOT ISBLANK(s),CALCULATE([Distinct Purchasing Customers],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)))",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Retained Customers",
+            "description": "Business CustomerIDs active in both current and comparable prior-year intervals under the same attribute filters.",
+            "displayFolder": "07 - Customer Analytics",
+            "expression": "VAR s=[KPI YoY Start] VAR e=[KPI YoY End] VAR ids=VALUES(FactSales[CustomerID]) VAR priorIDs=CALCULATETABLE(VALUES(FactSales[CustomerID]),REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)) RETURN IF(NOT ISBLANK(s),COALESCE(COUNTROWS(INTERSECT(ids,priorIDs)),0))",
+            "formatString": "0"
+          },
+          {
+            "name": "Customer Retention Rate",
+            "description": "Retained IDs / prior active IDs; observed YoY retention, not a fixed acquisition cohort.",
+            "displayFolder": "07 - Customer Analytics",
+            "expression": "DIVIDE([Retained Customers],[Previous Period Active Customers])",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Customer Growth %",
+            "description": "Comparable YoY active business-customer growth; missing/zero prior BLANK.",
+            "displayFolder": "07 - Customer Analytics",
+            "expression": "VAR p=[Previous Period Active Customers] RETURN IF(NOT ISBLANK(p),DIVIDE([Distinct Purchasing Customers]-p,p))",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Return Quantity Rate",
+            "description": "Period-based returned units / sold units using ReturnDate versus Sales Date; NOT original-sale cohort incidence.",
+            "displayFolder": "09 - Returns Analytics",
+            "expression": "DIVIDE([Total Returned Quantity],[Total Quantity Sold])",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Refund-to-Sales Ratio",
+            "description": "Period refunds / period recorded sales; not transaction return rate or net revenue.",
+            "displayFolder": "09 - Returns Analytics",
+            "expression": "DIVIDE([Total Refund Amount],[Recorded Sales Amount])",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Previous Year Refund Amount",
+            "description": "Comparable prior-year ReturnDate refund window, clipped to global last observed return, not last sale. Coverage start is project sales-history start because returns link to observed SalesID. No sale-cohort interpretation.",
+            "displayFolder": "09 - Returns Analytics",
+            "expression": [
+              "VAR ObservedHistoryStart=[KPI Data Start Date]",
+              "VAR lastReturn=CALCULATE(MAX(FactReturns[ReturnDate]),REMOVEFILTERS())",
+              "VAR s=MAX(MIN(DimDate[Date]),ObservedHistoryStart) VAR e=MIN(MAX(DimDate[Date]),lastReturn)",
+              "VAR ps=EDATE(s,-12) VAR pe=IF(e=EOMONTH(e,0),EOMONTH(e,-12),EDATE(e,-12))",
+              "VAR contiguous=COUNTROWS(FILTER(VALUES(DimDate[Date]),DimDate[Date]>=s && DimDate[Date]<=e))=DATEDIFF(s,e,DAY)+1",
+              "RETURN IF(s<=e && contiguous && YEAR(s)=YEAR(e) && ps>=ObservedHistoryStart,CALCULATE([Total Refund Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],ps,pe)))"
+            ],
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Refund Growth %",
+            "description": "Comparable period refund amount growth; returns occur on ReturnDate.",
+            "displayFolder": "09 - Returns Analytics",
+            "expression": "VAR p=[Previous Year Refund Amount] RETURN IF(NOT ISBLANK(p),DIVIDE([Total Refund Amount]-p,p))",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Promotion-Associated Sales",
+            "description": "Sales rows with non-null original PromotionID; association only, no causal uplift.",
+            "displayFolder": "10 - Promotions and Data Quality",
+            "expression": "CALCULATE([Recorded Sales Amount],KEEPFILTERS(NOT ISBLANK(FactSales[PromotionID])))",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Non-Promotion Sales",
+            "description": "Sales rows with null original PromotionID; approved nonpromotional meaning.",
+            "displayFolder": "10 - Promotions and Data Quality",
+            "expression": "CALCULATE([Recorded Sales Amount],KEEPFILTERS(ISBLANK(FactSales[PromotionID])))",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Promotion Sales Contribution %",
+            "description": "Associated amount share of visible recorded sales, including warned records.",
+            "displayFolder": "10 - Promotions and Data Quality",
+            "expression": "DIVIDE([Promotion-Associated Sales],[Recorded Sales Amount])",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "Promotion Date Inconsistency Count",
+            "description": "Count persisted promotion-period warning rows; may overlap discount warning rows.",
+            "displayFolder": "10 - Promotions and Data Quality",
+            "expression": "CALCULATE(COUNTROWS(FactSales),KEEPFILTERS(FactSales[PromotionPeriodWarning]=TRUE()))",
+            "formatString": "0"
+          },
+          {
+            "name": "Promotion Discount Inconsistency Count",
+            "description": "Count persisted promotion-discount warning rows; do not add component counts as union.",
+            "displayFolder": "10 - Promotions and Data Quality",
+            "expression": "CALCULATE(COUNTROWS(FactSales),KEEPFILTERS(FactSales[PromotionDiscountWarning]=TRUE()))",
+            "formatString": "0"
+          },
+          {
+            "name": "Rolling 3-Month Average Sales",
+            "description": "Average recorded monthly sales over last 3 fully observed calendar months through selected cutoff; no incomplete months, not daily moving average.",
+            "displayFolder": "11 - Forecasting",
+            "expression": [
+              "VAR e=[KPI Last Complete Month End] VAR s=EOMONTH(e,-3)+1",
+              "RETURN IF(NOT ISBLANK(e) && s>=[KPI Data Start Date],DIVIDE(CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)),3))"
+            ],
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Rolling 6-Month Average Sales",
+            "description": "Average recorded monthly sales over last 6 fully observed calendar months through selected cutoff; no incomplete months, not daily moving average.",
+            "displayFolder": "11 - Forecasting",
+            "expression": [
+              "VAR e=[KPI Last Complete Month End] VAR s=EOMONTH(e,-6)+1",
+              "RETURN IF(NOT ISBLANK(e) && s>=[KPI Data Start Date],DIVIDE(CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)),6))"
+            ],
+            "formatString": "#,0.00;(#,0.00);0.00"
+          },
+          {
+            "name": "Next-Month Forecast Baseline",
+            "description": "Exploratory next-month flat baseline from trailing three complete months. Six-month historical holdout validated separately; not a production predictive model. Use cutoff label, not a future date-axis claim.",
+            "displayFolder": "11 - Forecasting",
+            "expression": "[Rolling 3-Month Average Sales]",
+            "formatString": "#,0.00;(#,0.00);0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "FactSales",
+            "mode": "directLake",
+            "source": {
+              "entityName": "FactSales",
+              "expressionSource": "DirectLake - Gold",
+              "schemaName": "dbo",
+              "type": "entity"
+            }
+          }
+        ]
+      },
+      {
+        "name": "FactReturns",
+        "columns": [
+          {
+            "name": "ReturnKey",
+            "dataType": "int64",
+            "description": "Persistent transactional allocation; unchanged reruns retain key",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "isUnique": true,
+            "sourceColumn": "ReturnKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ReturnID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "ReturnID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SalesID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "SalesID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ReturnDate",
+            "dataType": "dateTime",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "yyyy-MM-dd",
+            "sourceColumn": "ReturnDate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "CustomerID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProductID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "ProductID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ReturnQuantity",
+            "dataType": "int64",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "sourceColumn": "ReturnQuantity",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ReturnReason",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "ReturnReason",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RefundAmount",
+            "dataType": "decimal",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "#,##0.0000",
+            "sourceColumn": "RefundAmount",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StoreID",
+            "dataType": "string",
+            "description": "Derive via unique SalesID, D03",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "StoreID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerKey",
+            "dataType": "int64",
+            "description": "Validated conformed dimension lookup",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "CustomerKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProductKey",
+            "dataType": "int64",
+            "description": "Validated conformed dimension lookup",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "ProductKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StoreKey",
+            "dataType": "int64",
+            "description": "Validated conformed dimension lookup",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "StoreKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ReturnDateKey",
+            "dataType": "int64",
+            "description": "UTC sale / return calendar date / first-of-month target",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "ReturnDateKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerBaselineAttributed",
+            "dataType": "boolean",
+            "description": "True means pre-observation initial-baseline Customer attribution, not verified historical attributes.",
+            "displayFolder": "Diagnostics",
+            "sourceColumn": "CustomerBaselineAttributed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProductBaselineAttributed",
+            "dataType": "boolean",
+            "description": "True means pre-observation initial-baseline Product attribution, not verified historical attributes.",
+            "displayFolder": "Diagnostics",
+            "sourceColumn": "ProductBaselineAttributed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceWarningCodesJson",
+            "dataType": "string",
+            "description": "Native Silver warning evidence preserved as JSON text; hidden due to high cardinality. Use boolean warning flags for routine analysis.",
+            "displayFolder": "Diagnostics",
+            "isHidden": true,
+            "sourceColumn": "SourceWarningCodesJson",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRecordID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRecordID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRecordHash",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRecordHash",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SilverBatchID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SilverBatchID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "BronzeDeltaVersion",
+            "dataType": "int64",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "BronzeDeltaVersion",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SilverDeltaVersion",
+            "dataType": "int64",
+            "description": "Verified Silver Delta snapshot version; separate from Bronze lineage",
+            "displayFolder": "Lineage",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "SilverDeltaVersion",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRuleVersion",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRuleVersion",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceProcessedAtUTC",
+            "dataType": "dateTime",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "formatString": "yyyy-MM-dd HH:mm:ss.ffffff",
+            "isHidden": true,
+            "sourceColumn": "SourceProcessedAtUTC",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "GoldBatchID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "GoldBatchID",
+            "summarizeBy": "none"
+          }
+        ],
+        "description": "One ReturnID per row; Customer/Product versions and Store are attributed through the original sale. Active date is ReturnDate.",
+        "measures": [
+          {
+            "name": "Return Record Count",
+            "description": "Recorded return rows.",
+            "displayFolder": "Foundation",
+            "expression": "COUNTROWS(FactReturns)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Total Returned Quantity",
+            "description": "Signed recorded returned quantities.",
+            "displayFolder": "Foundation",
+            "expression": "SUM(FactReturns[ReturnQuantity])",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Total Refund Amount",
+            "description": "Recorded refund amount; no currency assumption.",
+            "displayFolder": "Foundation",
+            "expression": "SUM(FactReturns[RefundAmount])",
+            "formatString": "#,##0.0000"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "FactReturns",
+            "mode": "directLake",
+            "source": {
+              "entityName": "FactReturns",
+              "expressionSource": "DirectLake - Gold",
+              "schemaName": "dbo",
+              "type": "entity"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimCustomer",
+        "columns": [
+          {
+            "name": "CustomerKey",
+            "dataType": "int64",
+            "description": "Transactional stable key allocation; 0 Unknown, Promotion -1 Nonpromotional",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "isUnique": true,
+            "sourceColumn": "CustomerKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "CustomerID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerName",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "CustomerName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Gender",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "Gender",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Age",
+            "dataType": "int64",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "sourceColumn": "Age",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "City",
+            "dataCategory": "City",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "City",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "State",
+            "dataCategory": "StateOrProvince",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "State",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Country",
+            "dataCategory": "Country",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "Country",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SignupDate",
+            "dataType": "dateTime",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "yyyy-MM-dd HH:mm:ss.ffffff",
+            "sourceColumn": "SignupDate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Segment",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "Segment",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MemberType",
+            "dataType": "string",
+            "description": "BUSINESS / UNKNOWN / NONPROMOTIONAL",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "MemberType",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "GoldBatchID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "GoldBatchID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRecordID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRecordID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ValidFrom",
+            "dataType": "dateTime",
+            "description": "Actual first/change observation UTC; no invented history",
+            "displayFolder": "Diagnostics",
+            "formatString": "yyyy-MM-dd HH:mm:ss.ffffff",
+            "sourceColumn": "ValidFrom",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ValidTo",
+            "dataType": "dateTime",
+            "description": "Presentation-only validity endpoint. Open-ended canonical sentinel displayed as 9999-12-31 00:00:00. Never use for fact attribution; exact original endpoint is ValidToSourceText.",
+            "displayFolder": "Diagnostics",
+            "formatString": "yyyy-MM-dd HH:mm:ss.ffffff",
+            "sourceColumn": "ValidToDisplay",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "IsCurrent",
+            "dataType": "boolean",
+            "description": "Current SCD version flag. Filtering to current versions can exclude facts attributed to earlier versions.",
+            "displayFolder": "Diagnostics",
+            "sourceColumn": "IsCurrent",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "IsInitialBaseline",
+            "dataType": "boolean",
+            "description": "Marks the initial observed SCD baseline; not evidence that attributes were historically true.",
+            "displayFolder": "Diagnostics",
+            "sourceColumn": "IsInitialBaseline",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ValidToSourceText",
+            "dataType": "string",
+            "description": "Exact canonical Gold ValidTo as ISO text with six fractional digits. Gold retains authoritative interval.",
+            "displayFolder": "Diagnostics",
+            "isHidden": true,
+            "sourceColumn": "ValidToSourceText",
+            "summarizeBy": "none"
+          }
+        ],
+        "description": "Customer SCD Type 2 versions. Initial-baseline attribution is flagged; historical pre-observation attributes are not reconstructed.",
+        "hierarchies": [
+          {
+            "name": "Customer geography",
+            "levels": [
+              {
+                "name": "Country",
+                "column": "Country",
+                "ordinal": 0
+              },
+              {
+                "name": "State",
+                "column": "State",
+                "ordinal": 1
+              },
+              {
+                "name": "City",
+                "column": "City",
+                "ordinal": 2
+              }
+            ]
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimCustomer",
+            "mode": "directLake",
+            "source": {
+              "entityName": "DimCustomer",
+              "expressionSource": "DirectLake - Gold",
+              "schemaName": "dbo",
+              "type": "entity"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimProduct",
+        "columns": [
+          {
+            "name": "ProductKey",
+            "dataType": "int64",
+            "description": "Transactional stable key allocation; 0 Unknown, Promotion -1 Nonpromotional",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "isUnique": true,
+            "sourceColumn": "ProductKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProductID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "ProductID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProductName",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "ProductName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Category",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "Category",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SubCategory",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "SubCategory",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Brand",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "Brand",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "UnitCost",
+            "dataType": "decimal",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "#,##0.0000",
+            "sourceColumn": "UnitCost",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "UnitPrice",
+            "dataType": "decimal",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "#,##0.0000",
+            "sourceColumn": "UnitPrice",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MemberType",
+            "dataType": "string",
+            "description": "BUSINESS / UNKNOWN / NONPROMOTIONAL",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "MemberType",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "GoldBatchID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "GoldBatchID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRecordID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRecordID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ValidFrom",
+            "dataType": "dateTime",
+            "description": "Actual first/change observation UTC; no invented history",
+            "displayFolder": "Diagnostics",
+            "formatString": "yyyy-MM-dd HH:mm:ss.ffffff",
+            "sourceColumn": "ValidFrom",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ValidTo",
+            "dataType": "dateTime",
+            "description": "Presentation-only validity endpoint. Open-ended canonical sentinel displayed as 9999-12-31 00:00:00. Never use for fact attribution; exact original endpoint is ValidToSourceText.",
+            "displayFolder": "Diagnostics",
+            "formatString": "yyyy-MM-dd HH:mm:ss.ffffff",
+            "sourceColumn": "ValidToDisplay",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "IsCurrent",
+            "dataType": "boolean",
+            "description": "Current SCD version flag. Filtering to current versions can exclude facts attributed to earlier versions.",
+            "displayFolder": "Diagnostics",
+            "sourceColumn": "IsCurrent",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "IsInitialBaseline",
+            "dataType": "boolean",
+            "description": "Marks the initial observed SCD baseline; not evidence that attributes were historically true.",
+            "displayFolder": "Diagnostics",
+            "sourceColumn": "IsInitialBaseline",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ValidToSourceText",
+            "dataType": "string",
+            "description": "Exact canonical Gold ValidTo as ISO text with six fractional digits. Gold retains authoritative interval.",
+            "displayFolder": "Diagnostics",
+            "isHidden": true,
+            "sourceColumn": "ValidToSourceText",
+            "summarizeBy": "none"
+          }
+        ],
+        "description": "Product SCD Type 2 versions. Historical source precision cannot be restored. Current unit cost is not historical fact cost.",
+        "hierarchies": [
+          {
+            "name": "Product hierarchy",
+            "levels": [
+              {
+                "name": "Category",
+                "column": "Category",
+                "ordinal": 0
+              },
+              {
+                "name": "SubCategory",
+                "column": "SubCategory",
+                "ordinal": 1
+              },
+              {
+                "name": "ProductName",
+                "column": "ProductName",
+                "ordinal": 2
+              }
+            ]
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimProduct",
+            "mode": "directLake",
+            "source": {
+              "entityName": "DimProduct",
+              "expressionSource": "DirectLake - Gold",
+              "schemaName": "dbo",
+              "type": "entity"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimPromotion",
+        "columns": [
+          {
+            "name": "PromotionKey",
+            "dataType": "int64",
+            "description": "Transactional stable key allocation; 0 Unknown, Promotion -1 Nonpromotional",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "isUnique": true,
+            "sourceColumn": "PromotionKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PromotionID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "PromotionID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PromotionName",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "PromotionName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PromotionType",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "PromotionType",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StartDate",
+            "dataType": "dateTime",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "yyyy-MM-dd",
+            "sourceColumn": "StartDate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EndDate",
+            "dataType": "dateTime",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "yyyy-MM-dd",
+            "sourceColumn": "EndDate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DiscountPercent",
+            "dataType": "decimal",
+            "description": "Recorded promotion percentage points (for example 10 means 10 percent), not a fractional ratio.",
+            "displayFolder": "Business attributes",
+            "formatString": "#,##0.0000",
+            "sourceColumn": "DiscountPercent",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MemberType",
+            "dataType": "string",
+            "description": "BUSINESS / UNKNOWN / NONPROMOTIONAL",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "MemberType",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "GoldBatchID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "GoldBatchID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRecordID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRecordID",
+            "summarizeBy": "none"
+          }
+        ],
+        "description": "Promotion Type 1 current terms; -1 is a genuine nonpromotional sale, 0 is unknown.",
+        "partitions": [
+          {
+            "name": "DimPromotion",
+            "mode": "directLake",
+            "source": {
+              "entityName": "DimPromotion",
+              "expressionSource": "DirectLake - Gold",
+              "schemaName": "dbo",
+              "type": "entity"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimStore",
+        "columns": [
+          {
+            "name": "StoreKey",
+            "dataType": "int64",
+            "description": "Transactional stable key allocation; 0 Unknown, Promotion -1 Nonpromotional",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "isUnique": true,
+            "sourceColumn": "StoreKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StoreID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "StoreID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StoreName",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "StoreName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "City",
+            "dataCategory": "City",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "City",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "State",
+            "dataCategory": "StateOrProvince",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "State",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Region",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "Region",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StoreType",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "StoreType",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "OpeningDate",
+            "dataType": "dateTime",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "yyyy-MM-dd",
+            "sourceColumn": "OpeningDate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MemberType",
+            "dataType": "string",
+            "description": "BUSINESS / UNKNOWN / NONPROMOTIONAL",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "MemberType",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "GoldBatchID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "GoldBatchID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRecordID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRecordID",
+            "summarizeBy": "none"
+          }
+        ],
+        "description": "Store Type 1 current attributes; historical geography is not maintained.",
+        "hierarchies": [
+          {
+            "name": "Store geography",
+            "levels": [
+              {
+                "name": "Region",
+                "column": "Region",
+                "ordinal": 0
+              },
+              {
+                "name": "State",
+                "column": "State",
+                "ordinal": 1
+              },
+              {
+                "name": "City",
+                "column": "City",
+                "ordinal": 2
+              },
+              {
+                "name": "StoreName",
+                "column": "StoreName",
+                "ordinal": 3
+              }
+            ]
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimStore",
+            "mode": "directLake",
+            "source": {
+              "entityName": "DimStore",
+              "expressionSource": "DirectLake - Gold",
+              "schemaName": "dbo",
+              "type": "entity"
+            }
+          }
+        ]
+      },
+      {
+        "name": "FactTargets",
+        "columns": [
+          {
+            "name": "TargetKey",
+            "dataType": "int64",
+            "description": "Persistent transactional allocation; unchanged reruns retain key",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "isUnique": true,
+            "sourceColumn": "TargetKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "yyyy-MM-dd",
+            "sourceColumn": "Month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StoreID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "sourceColumn": "StoreID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SalesTarget",
+            "dataType": "decimal",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "#,##0.0000",
+            "sourceColumn": "SalesTarget",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ProfitTarget",
+            "dataType": "decimal",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "#,##0.0000",
+            "sourceColumn": "ProfitTarget",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerTarget",
+            "dataType": "int64",
+            "description": "Exact preservation",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "sourceColumn": "CustomerTarget",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StoreKey",
+            "dataType": "int64",
+            "description": "Validated conformed dimension lookup",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "StoreKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthDateKey",
+            "dataType": "int64",
+            "description": "UTC sale / return calendar date / first-of-month target",
+            "displayFolder": "Business attributes",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "MonthDateKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceWarningCodesJson",
+            "dataType": "string",
+            "description": "Native Silver warning evidence preserved as JSON text; hidden due to high cardinality. Use boolean warning flags for routine analysis.",
+            "displayFolder": "Diagnostics",
+            "isHidden": true,
+            "sourceColumn": "SourceWarningCodesJson",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRecordID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRecordID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRecordHash",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRecordHash",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SilverBatchID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SilverBatchID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "BronzeDeltaVersion",
+            "dataType": "int64",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "BronzeDeltaVersion",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SilverDeltaVersion",
+            "dataType": "int64",
+            "description": "Verified Silver Delta snapshot version; separate from Bronze lineage",
+            "displayFolder": "Lineage",
+            "formatString": "0",
+            "isHidden": true,
+            "sourceColumn": "SilverDeltaVersion",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceRuleVersion",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "SourceRuleVersion",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SourceProcessedAtUTC",
+            "dataType": "dateTime",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "formatString": "yyyy-MM-dd HH:mm:ss.ffffff",
+            "isHidden": true,
+            "sourceColumn": "SourceProcessedAtUTC",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "GoldBatchID",
+            "dataType": "string",
+            "description": "Exact preservation",
+            "displayFolder": "Lineage",
+            "isHidden": true,
+            "sourceColumn": "GoldBatchID",
+            "summarizeBy": "none"
+          }
+        ],
+        "description": "One StoreID and calendar month per row. MonthDateKey is the first day of month; no daily allocation.",
+        "partitions": [
+          {
+            "name": "FactTargets",
+            "mode": "directLake",
+            "source": {
+              "entityName": "FactTargets",
+              "expressionSource": "DirectLake - Gold",
+              "schemaName": "dbo",
+              "type": "entity"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

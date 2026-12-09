@@ -1,0 +1,4 @@
+ProductID,ProductName,Category,SubCategory,Brand,UnitCost,UnitPrice
+DEMO-P01,Demo Book,Books,Fiction,Apex,30.000000,60.000000
+DEMO-P02,Demo Lamp,Home Appliances,Cooling,Nova,40.000000,80.000000
+DEMO-P03,Demo Notebook,Books,Office,Prime,8.000000,20.000000

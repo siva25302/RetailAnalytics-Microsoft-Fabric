@@ -1,0 +1,410 @@
+// DEPLOYED DEFINITIONS; reference only, not an executeQueries DDL script.
+
+// Nine original definitions preserved; 68 additive definitions include 11 hidden helpers.
+
+// Folder: Foundation; REUSED
+// Recorded source sales amount; no recalculation or currency assumption.
+Recorded Sales Amount =
+SUM(FactSales[SalesAmount])
+
+// Folder: Foundation; REUSED
+// Recorded sales rows; not an order count.
+Sales Record Count =
+COUNTROWS(FactSales)
+
+// Folder: Foundation; REUSED
+// Signed recorded quantities.
+Total Quantity Sold =
+SUM(FactSales[Quantity])
+
+// Folder: Foundation; REUSED
+// Distinct purchasing business identifiers across SCD versions; no assertion of household/customer deduplication.
+Distinct Purchasing Customers =
+DISTINCTCOUNTNOBLANK(FactSales[CustomerID])
+
+// Folder: Foundation\Warnings; REUSED
+// Distinct warned rows using logical OR; overlapping warning flags are not added.
+Sales Warning Record Count =
+COUNTROWS(FILTER(FactSales, FactSales[PromotionPeriodWarning] = TRUE() || FactSales[PromotionDiscountWarning] = TRUE() || FactSales[OtherSourceWarning] = TRUE()))
+
+// Folder: Foundation\Warnings; REUSED
+// Fraction of visible sales rows with at least one warning.
+Sales Warning Record % =
+DIVIDE([Sales Warning Record Count], [Sales Record Count])
+
+// Folder: Foundation; REUSED
+// Recorded return rows.
+Return Record Count =
+COUNTROWS(FactReturns)
+
+// Folder: Foundation; REUSED
+// Signed recorded returned quantities.
+Total Returned Quantity =
+SUM(FactReturns[ReturnQuantity])
+
+// Folder: Foundation; REUSED
+// Recorded refund amount; no currency assumption.
+Total Refund Amount =
+SUM(FactReturns[RefundAmount])
+
+// Folder: 00 - KPI Technical Helpers; NEW
+// Global earliest observed sale; not a claim of business inception.
+KPI Data Start Date =
+VAR d=CALCULATE(MIN(FactSales[Date]),REMOVEFILTERS()) RETURN DATE(YEAR(d),MONTH(d),DAY(d))
+
+// Folder: 00 - KPI Technical Helpers; NEW
+// Global maximum observed sale; observation watermark, not independently certified ingestion completeness.
+KPI Data Through Date =
+VAR d=CALCULATE(MAX(FactSales[Date]),REMOVEFILTERS()) RETURN DATE(YEAR(d),MONTH(d),DAY(d))
+
+// Folder: 00 - KPI Technical Helpers; NEW
+// Current selected interval intersected with observed global sales window.
+KPI Period Start =
+VAR d=MAX(MIN(DimDate[Date]),[KPI Data Start Date]) VAR e=MIN(MAX(DimDate[Date]),[KPI Data Through Date]) RETURN IF(d<=e,d)
+
+// Folder: 00 - KPI Technical Helpers; NEW
+// Current interval end clipped to global observed watermark, retaining attribute selections.
+KPI Period End =
+VAR d=MAX(MIN(DimDate[Date]),[KPI Data Start Date]) VAR e=MIN(MAX(DimDate[Date]),[KPI Data Through Date]) RETURN IF(d<=e,e)
+
+// Folder: 00 - KPI Technical Helpers; NEW
+// Reject discontinuous date membership in growth, customer-period and rolling calculations.
+KPI Contiguous Period =
+VAR s=[KPI Period Start] VAR e=[KPI Period End] RETURN NOT ISBLANK(s) && COUNTROWS(FILTER(VALUES(DimDate[Date]),DimDate[Date]>=s && DimDate[Date]<=e))=DATEDIFF(s,e,DAY)+1
+
+// Folder: 00 - KPI Technical Helpers; NEW
+// YoY supports one selected calendar year or a contiguous within-year interval; no missing-history comparisons.
+KPI YoY Start =
+VAR s=[KPI Period Start] VAR e=[KPI Period End] VAR p=EDATE(s,-12) RETURN IF([KPI Contiguous Period] && YEAR(s)=YEAR(e) && p>=[KPI Data Start Date],p)
+
+// Folder: 00 - KPI Technical Helpers; NEW
+// Full-month end aligns to full prior-year month; partial end uses comparable prior-year date.
+KPI YoY End =
+VAR s=[KPI YoY Start] VAR e=[KPI Period End] RETURN IF(NOT ISBLANK(s),IF(e=EOMONTH(e,0),EOMONTH(e,-12),EDATE(e,-12)))
+
+// Folder: 00 - KPI Technical Helpers; NEW
+// MoM supports one contiguous calendar month; not an arbitrary multi-month shift.
+KPI MoM Start =
+VAR s=[KPI Period Start] VAR e=[KPI Period End] VAR p=EDATE(s,-1) RETURN IF([KPI Contiguous Period] && YEAR(s)=YEAR(e) && MONTH(s)=MONTH(e) && p>=[KPI Data Start Date],p)
+
+// Folder: 00 - KPI Technical Helpers; NEW
+// Complete selected month compares to complete prior month; partial month uses comparable cutoff.
+KPI MoM End =
+VAR p=[KPI MoM Start] VAR e=[KPI Period End] RETURN IF(NOT ISBLANK(p),IF(e=EOMONTH(e,0),EOMONTH(e,-1),EDATE(e,-1)))
+
+// Folder: 00 - KPI Technical Helpers; NEW
+// Only complete selected calendar months, optionally Store; suppress Product/Customer/Promotion and direct-fact filters; no daily allocation.
+KPI Target Context Supported =
+VAR SelectedDates=FILTER(VALUES(DimDate[Date]),NOT ISBLANK(DimDate[Date]))
+VAR ExpectedDays=SUMX(FILTER(VALUES(DimDate[YearMonth]),NOT ISBLANK(DimDate[YearMonth])),DAY(EOMONTH(CALCULATE(MAX(DimDate[Date])),0)))
+RETURN COUNTROWS(SelectedDates)=ExpectedDays && NOT ISINSCOPE(DimDate[Date]) && NOT ISCROSSFILTERED(DimProduct) && NOT ISCROSSFILTERED(DimCustomer) && NOT ISCROSSFILTERED(DimPromotion) && NOT ISFILTERED(FactSales) && NOT ISFILTERED(FactReturns)
+
+// Folder: 00 - KPI Technical Helpers; NEW
+// Last calendar month end fully observed before selected cutoff; no partial-month forecasting.
+KPI Last Complete Month End =
+VAR e=[KPI Period End] RETURN IF([KPI Contiguous Period],IF(e=EOMONTH(e,0),e,EOMONTH(e,-1)))
+
+// Folder: 02 - Sales Performance; NEW
+// Recorded sales per SalesID row; not average order value.
+Average Sales per Record =
+DIVIDE(CONVERT([Recorded Sales Amount],DOUBLE),[Sales Record Count])
+
+// Folder: 02 - Sales Performance; NEW
+// Weighted ratio of recorded sales to signed sold units; not an unweighted unit-price average.
+Average Sales per Unit =
+DIVIDE(CONVERT([Recorded Sales Amount],DOUBLE),[Total Quantity Sold])
+
+// Folder: 02 - Sales Performance; NEW
+// Recorded amount per distinct stable purchasing CustomerID in current context.
+Sales per Customer =
+DIVIDE(CONVERT([Recorded Sales Amount],DOUBLE),[Distinct Purchasing Customers])
+
+// Folder: 02 - Sales Performance; NEW
+// Signed recorded units per distinct purchasing CustomerID.
+Units per Customer =
+DIVIDE([Total Quantity Sold],[Distinct Purchasing Customers])
+
+// Folder: 02 - Sales Performance; NEW
+// Global last observed Sales date; use as visible data-freshness disclosure.
+Data Through Date =
+[KPI Data Through Date]
+
+// Folder: 02 - Sales Performance; NEW
+// Observed calendar coverage only; does not certify source ingestion completeness.
+Reporting Period Status =
+VAR s=[KPI Period Start] VAR e=[KPI Period End] RETURN IF(ISBLANK(s),"Outside observed window",IF(NOT [KPI Contiguous Period],"Discontinuous selection",IF(YEAR(s)<>YEAR(e),"Multiple years: growth suppressed",IF(MONTH(s)=MONTH(e),IF(DAY(s)=1 && e=EOMONTH(e,0),"Complete observed month","Partial month"),IF(s=DATE(YEAR(s),1,1) && e=DATE(YEAR(e),12,31),"Complete observed year","Partial year / selected interval")))))
+
+// Folder: 03 - Sales Growth; NEW
+// Prior-year amount for exact comparable selected interval; BLANK if prior history unavailable or multiple years/discontinuous dates selected.
+Previous Year Sales =
+VAR s=[KPI YoY Start] VAR e=[KPI YoY End] RETURN IF(NOT ISBLANK(s),CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)))
+
+// Folder: 03 - Sales Growth; NEW
+// Current recorded sales less comparable prior-year recorded sales.
+YoY Sales Variance =
+VAR p=[Previous Year Sales] RETURN IF(NOT ISBLANK(p),[Recorded Sales Amount]-p)
+
+// Folder: 03 - Sales Growth; NEW
+// Comparable YoY variance divided by prior sales; zero/unavailable denominator returns BLANK.
+YoY Sales Growth % =
+DIVIDE([YoY Sales Variance],[Previous Year Sales])
+
+// Folder: 03 - Sales Growth; NEW
+// Comparable prior-month amount for a single selected month; full month aligns to full prior month.
+Previous Month Sales =
+VAR s=[KPI MoM Start] VAR e=[KPI MoM End] RETURN IF(NOT ISBLANK(s),CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)))
+
+// Folder: 03 - Sales Growth; NEW
+// Comparable single-month growth; unavailable/zero prior returns BLANK.
+MoM Sales Growth % =
+VAR p=[Previous Month Sales] RETURN IF(NOT ISBLANK(p),DIVIDE([Recorded Sales Amount]-p,p))
+
+// Folder: 03 - Sales Growth; NEW
+// Calendar YTD through selected cutoff clipped to observed watermark; ignores earlier date filters, retains business dimensions.
+YTD Sales =
+VAR e=[KPI Period End] RETURN IF(NOT ISBLANK(e) && [KPI Contiguous Period],CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],DATE(YEAR(e),1,1),e)))
+
+// Folder: 03 - Sales Growth; NEW
+// Previous calendar YTD through aligned cutoff, including whole prior month when current cutoff is month end.
+Previous Year YTD Sales =
+VAR e=[KPI Period End] VAR pe=IF(e=EOMONTH(e,0),EOMONTH(e,-12),EDATE(e,-12)) VAR ps=DATE(YEAR(e)-1,1,1) RETURN IF(NOT ISBLANK(e) && [KPI Contiguous Period] && ps>=[KPI Data Start Date],CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],ps,pe)))
+
+// Folder: 03 - Sales Growth; NEW
+// YTD versus same cutoff prior year; missing/zero comparison is BLANK.
+YTD Growth % =
+VAR p=[Previous Year YTD Sales] RETURN IF(NOT ISBLANK(p),DIVIDE([YTD Sales]-p,p))
+
+// Folder: 04 - Sales Drivers; NEW
+// YoY comparable units; driver comparison uses the same interval as Previous Year Sales.
+Previous Period Units =
+VAR s=[KPI YoY Start] VAR e=[KPI YoY End] RETURN IF(NOT ISBLANK(s),CALCULATE([Total Quantity Sold],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)))
+
+// Folder: 04 - Sales Drivers; NEW
+// YoY comparable signed-unit growth.
+Units Growth % =
+VAR p=[Previous Period Units] RETURN IF(NOT ISBLANK(p),DIVIDE([Total Quantity Sold]-p,p))
+
+// Folder: 04 - Sales Drivers; NEW
+// Prior weighted recorded sales per signed unit, comparable YoY interval.
+Previous Period Average Sales per Unit =
+DIVIDE(CONVERT([Previous Year Sales],DOUBLE),[Previous Period Units])
+
+// Folder: 04 - Sales Drivers; NEW
+// Weighted average/mix change, not causal pure-price growth.
+Average Sales per Unit Growth % =
+VAR p=[Previous Period Average Sales per Unit] RETURN IF(NOT ISBLANK(p),DIVIDE([Average Sales per Unit]-p,p))
+
+// Folder: 04 - Sales Drivers; NEW
+// (U1-U0)*P0 for comparable YoY period; requires both weighted unit bases nonzero.
+Volume Effect =
+VAR p=[Previous Period Average Sales per Unit] RETURN IF(NOT ISBLANK(p) && [Previous Period Units]<>0 && [Total Quantity Sold]<>0,([Total Quantity Sold]-[Previous Period Units])*p)
+
+// Folder: 04 - Sales Drivers; NEW
+// U1*(P1-P0), includes product/customer mix and recorded-value effects; not pure price causality.
+Price/Mix Effect =
+VAR p=[Previous Period Average Sales per Unit] RETURN IF(NOT ISBLANK(p) && [Previous Period Units]<>0 && [Total Quantity Sold]<>0,[Total Quantity Sold]*([Average Sales per Unit]-p))
+
+// Folder: 04 - Sales Drivers; NEW
+// Diagnostic: should be zero within 0.001 recorded amount units at tested grain.
+Driver Reconciliation Difference =
+IF(NOT ISBLANK([Volume Effect]) && NOT ISBLANK([Price/Mix Effect]),[YoY Sales Variance]-[Volume Effect]-[Price/Mix Effect])
+
+// Folder: 05 - Contribution and Ranking; NEW
+// Share of selected DimProduct sales; removes visual row dimension attributes while retaining external selections and other dimensions.
+Product Sales Contribution % =
+DIVIDE([Recorded Sales Amount],CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct)))
+
+// Folder: 05 - Contribution and Ranking; NEW
+// Share of selected DimStore sales; removes visual row dimension attributes while retaining external selections and other dimensions.
+Store Sales Contribution % =
+DIVIDE([Recorded Sales Amount],CALCULATE([Recorded Sales Amount],ALLSELECTED(DimStore)))
+
+// Folder: 05 - Contribution and Ranking; NEW
+// Category share within externally selected categories, preserving other filters. Intended at Category grain.
+Category Sales Contribution % =
+DIVIDE([Recorded Sales Amount],CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct[Category])))
+
+// Folder: 05 - Contribution and Ranking; NEW
+// Product contribution to selected YoY amount variance; denominator absolute below 0.01 returns BLANK; shares may be negative or exceed 100%.
+Sales Variance Contribution =
+VAR den=CALCULATE([YoY Sales Variance],ALLSELECTED(DimProduct)) RETURN IF(NOT ISBLANK([YoY Sales Variance]) && ABS(den)>=0.01,DIVIDE([YoY Sales Variance],den))
+
+// Folder: 05 - Contribution and Ranking; NEW
+// Ordinal rank by recorded sales descending, stable business ID ascending for ties; BLANK at aggregate grain. External selections retained.
+Product Sales Rank =
+VAR Candidates=ADDCOLUMNS(VALUES(DimProduct[ProductID]),"@Unused",0)
+VAR SelectedIDs=DISTINCT(SELECTCOLUMNS(ALLSELECTED(DimProduct),"ID",DimProduct[ProductID]))
+VAR Scores=FILTER(ADDCOLUMNS(SelectedIDs,"@Sales",VAR SelectedBusinessID=[ID] RETURN CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct),TREATAS({SelectedBusinessID},DimProduct[ProductID]))),NOT ISBLANK([@Sales])) VAR currentID=SELECTEDVALUE(DimProduct[ProductID]) VAR currentSales=[Recorded Sales Amount] RETURN IF(HASONEVALUE(DimProduct[ProductID]) && NOT ISBLANK(currentSales),COUNTROWS(FILTER(Scores,[@Sales]>currentSales || ([@Sales]=currentSales && [ID]<=currentID))))
+
+// Folder: 05 - Contribution and Ranking; NEW
+// Ordinal rank by recorded sales descending, stable business ID ascending for ties; BLANK at aggregate grain. External selections retained.
+Store Sales Rank =
+VAR Candidates=ADDCOLUMNS(VALUES(DimStore[StoreID]),"@Unused",0)
+VAR SelectedIDs=DISTINCT(SELECTCOLUMNS(ALLSELECTED(DimStore),"ID",DimStore[StoreID]))
+VAR Scores=FILTER(ADDCOLUMNS(SelectedIDs,"@Sales",VAR SelectedBusinessID=[ID] RETURN CALCULATE([Recorded Sales Amount],ALLSELECTED(DimStore),TREATAS({SelectedBusinessID},DimStore[StoreID]))),NOT ISBLANK([@Sales])) VAR currentID=SELECTEDVALUE(DimStore[StoreID]) VAR currentSales=[Recorded Sales Amount] RETURN IF(HASONEVALUE(DimStore[StoreID]) && NOT ISBLANK(currentSales),COUNTROWS(FILTER(Scores,[@Sales]>currentSales || ([@Sales]=currentSales && [ID]<=currentID))))
+
+// Folder: 08 - Product Analytics; NEW
+// Fixed Top 10 without adding a parameter table; ordinal ID tie-break limits to exactly ten selected business products.
+Top N Product Sales =
+VAR Candidates=ADDCOLUMNS(VALUES(DimProduct[ProductID]),"@Unused",0)
+VAR SelectedIDs=DISTINCT(SELECTCOLUMNS(ALLSELECTED(DimProduct),"ID",DimProduct[ProductID]))
+VAR Scores=FILTER(ADDCOLUMNS(SelectedIDs,"@Sales",VAR SelectedBusinessID=[ID] RETURN CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct),TREATAS({SelectedBusinessID},DimProduct[ProductID]))),NOT ISBLANK([@Sales])) RETURN IF(HASONEVALUE(DimProduct[ProductID]),IF([Product Sales Rank]<=10,[Recorded Sales Amount]),SUMX(TOPN(10,Scores,[@Sales],DESC,[ID],ASC),[@Sales]))
+
+// Folder: 08 - Product Analytics; NEW
+// Cumulative selected-product sales ordered amount descending then business ID ascending; aggregate grain BLANK.
+Cumulative Product Sales =
+VAR Candidates=ADDCOLUMNS(VALUES(DimProduct[ProductID]),"@Unused",0)
+VAR SelectedIDs=DISTINCT(SELECTCOLUMNS(ALLSELECTED(DimProduct),"ID",DimProduct[ProductID]))
+VAR Scores=FILTER(ADDCOLUMNS(SelectedIDs,"@Sales",VAR SelectedBusinessID=[ID] RETURN CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct),TREATAS({SelectedBusinessID},DimProduct[ProductID]))),NOT ISBLANK([@Sales])) VAR SelectedBusinessID=SELECTEDVALUE(DimProduct[ProductID]) VAR amt=[Recorded Sales Amount] RETURN IF(HASONEVALUE(DimProduct[ProductID]) && NOT ISBLANK(amt),SUMX(FILTER(Scores,[@Sales]>amt || ([@Sales]=amt && [ID]<=SelectedBusinessID)),[@Sales]))
+
+// Folder: 08 - Product Analytics; NEW
+// Cumulative share of selected product sales; ratios respect external selections.
+Cumulative Product Sales % =
+DIVIDE([Cumulative Product Sales],CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct)))
+
+// Folder: 08 - Product Analytics; NEW
+// Positive-sales selected distribution only; include the product crossing the 80%/95% boundary in earlier class. Stable ID breaks ties.
+Product Pareto Class =
+VAR Candidates=ADDCOLUMNS(VALUES(DimProduct[ProductID]),"@Unused",0)
+VAR SelectedIDs=DISTINCT(SELECTCOLUMNS(ALLSELECTED(DimProduct),"ID",DimProduct[ProductID]))
+VAR Scores=FILTER(ADDCOLUMNS(SelectedIDs,"@Sales",VAR SelectedBusinessID=[ID] RETURN CALCULATE([Recorded Sales Amount],ALLSELECTED(DimProduct),TREATAS({SelectedBusinessID},DimProduct[ProductID]))),NOT ISBLANK([@Sales])) VAR total=SUMX(Scores,[@Sales]) VAR beforeShare=DIVIDE([Cumulative Product Sales]-[Recorded Sales Amount],total) RETURN IF(HASONEVALUE(DimProduct[ProductID]) && NOT ISBLANK([Cumulative Product Sales]) && total>0 && MINX(Scores,[@Sales])>=0,IF(beforeShare<0.8,"A - first 80%",IF(beforeShare<0.95,"B - next 15%","C - remainder")))
+
+// Folder: 06 - Actual vs Target; NEW
+// Recorded monthly store-level sales target; full-month Store contexts only, unsupported filters return BLANK.
+Sales Target =
+IF([KPI Target Context Supported],SUM(FactTargets[SalesTarget]))
+
+// Folder: 06 - Actual vs Target; NEW
+// Recorded monthly store-level profit target; full-month Store contexts only, unsupported filters return BLANK.
+Profit Target =
+IF([KPI Target Context Supported],SUM(FactTargets[ProfitTarget]))
+
+// Folder: 06 - Actual vs Target; NEW
+// Recorded SalesAmount less independently recorded CostAmount; analytical recorded gross spread, not certified accounting/net profit. No current Product cost substitution.
+Recorded Gross Profit =
+[Recorded Sales Amount]-SUM(FactSales[CostAmount])
+
+// Folder: 06 - Actual vs Target; NEW
+// Recorded gross spread / recorded sales; not an audited accounting margin.
+Gross Profit Margin % =
+DIVIDE([Recorded Gross Profit],[Recorded Sales Amount])
+
+// Folder: 06 - Actual vs Target; NEW
+// Recorded actual less eligible monthly sales target; inherits all target-grain safeguards.
+Sales Target Variance =
+VAR t=[Sales Target] RETURN IF(NOT ISBLANK(t),[Recorded Sales Amount]-t)
+
+// Folder: 06 - Actual vs Target; NEW
+// Recorded actual / eligible monthly target; BLANK if unsupported or target zero/unavailable.
+Sales Target Achievement % =
+DIVIDE([Recorded Sales Amount],[Sales Target])
+
+// Folder: 06 - Actual vs Target; NEW
+// Recorded actual less eligible monthly profit target; inherits all target-grain safeguards.
+Profit Target Variance =
+VAR t=[Profit Target] RETURN IF(NOT ISBLANK(t),[Recorded Gross Profit]-t)
+
+// Folder: 06 - Actual vs Target; NEW
+// Recorded actual / eligible monthly target; BLANK if unsupported or target zero/unavailable.
+Profit Target Achievement % =
+DIVIDE([Recorded Gross Profit],[Profit Target])
+
+// Folder: 07 - Customer Analytics; NEW
+// Customers purchasing in context whose FIRST OBSERVED global purchase is within interval. Not true acquisition; history begins 2024-01-01.
+New Customers =
+VAR s=[KPI Period Start] VAR e=[KPI Period End]
+VAR ids=VALUES(FactSales[CustomerID])
+VAR NewIDs=FILTER(ids,VAR SelectedBusinessID=FactSales[CustomerID] VAR firstSale=CALCULATE(MIN(FactSales[Date]),REMOVEFILTERS(),TREATAS({SelectedBusinessID},FactSales[CustomerID])) RETURN firstSale>=s && firstSale<e+1)
+RETURN IF([KPI Contiguous Period],COALESCE(COUNTROWS(NewIDs),0))
+
+// Folder: 07 - Customer Analytics; NEW
+// Active stable business IDs with first observed purchase before selected period; disjoint from New Customers.
+Returning Customers =
+IF([KPI Contiguous Period],[Distinct Purchasing Customers]-[New Customers])
+
+// Folder: 07 - Customer Analytics; NEW
+// Distinct stable CustomerID in comparable prior-year interval, same business filters.
+Previous Period Active Customers =
+VAR s=[KPI YoY Start] VAR e=[KPI YoY End] RETURN IF(NOT ISBLANK(s),CALCULATE([Distinct Purchasing Customers],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)))
+
+// Folder: 07 - Customer Analytics; NEW
+// Business CustomerIDs active in both current and comparable prior-year intervals under the same attribute filters.
+Retained Customers =
+VAR s=[KPI YoY Start] VAR e=[KPI YoY End] VAR ids=VALUES(FactSales[CustomerID]) VAR priorIDs=CALCULATETABLE(VALUES(FactSales[CustomerID]),REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)) RETURN IF(NOT ISBLANK(s),COALESCE(COUNTROWS(INTERSECT(ids,priorIDs)),0))
+
+// Folder: 07 - Customer Analytics; NEW
+// Retained IDs / prior active IDs; observed YoY retention, not a fixed acquisition cohort.
+Customer Retention Rate =
+DIVIDE([Retained Customers],[Previous Period Active Customers])
+
+// Folder: 07 - Customer Analytics; NEW
+// Comparable YoY active business-customer growth; missing/zero prior BLANK.
+Customer Growth % =
+VAR p=[Previous Period Active Customers] RETURN IF(NOT ISBLANK(p),DIVIDE([Distinct Purchasing Customers]-p,p))
+
+// Folder: 09 - Returns Analytics; NEW
+// Period-based returned units / sold units using ReturnDate versus Sales Date; NOT original-sale cohort incidence.
+Return Quantity Rate =
+DIVIDE([Total Returned Quantity],[Total Quantity Sold])
+
+// Folder: 09 - Returns Analytics; NEW
+// Period refunds / period recorded sales; not transaction return rate or net revenue.
+Refund-to-Sales Ratio =
+DIVIDE([Total Refund Amount],[Recorded Sales Amount])
+
+// Folder: 09 - Returns Analytics; NEW
+// Comparable prior-year ReturnDate refund window, clipped to global last observed return, not last sale. Coverage start is project sales-history start because returns link to observed SalesID. No sale-cohort interpretation.
+Previous Year Refund Amount =
+VAR ObservedHistoryStart=[KPI Data Start Date]
+VAR lastReturn=CALCULATE(MAX(FactReturns[ReturnDate]),REMOVEFILTERS())
+VAR s=MAX(MIN(DimDate[Date]),ObservedHistoryStart) VAR e=MIN(MAX(DimDate[Date]),lastReturn)
+VAR ps=EDATE(s,-12) VAR pe=IF(e=EOMONTH(e,0),EOMONTH(e,-12),EDATE(e,-12))
+VAR contiguous=COUNTROWS(FILTER(VALUES(DimDate[Date]),DimDate[Date]>=s && DimDate[Date]<=e))=DATEDIFF(s,e,DAY)+1
+RETURN IF(s<=e && contiguous && YEAR(s)=YEAR(e) && ps>=ObservedHistoryStart,CALCULATE([Total Refund Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],ps,pe)))
+
+// Folder: 09 - Returns Analytics; NEW
+// Comparable period refund amount growth; returns occur on ReturnDate.
+Refund Growth % =
+VAR p=[Previous Year Refund Amount] RETURN IF(NOT ISBLANK(p),DIVIDE([Total Refund Amount]-p,p))
+
+// Folder: 10 - Promotions and Data Quality; NEW
+// Sales rows with non-null original PromotionID; association only, no causal uplift.
+Promotion-Associated Sales =
+CALCULATE([Recorded Sales Amount],KEEPFILTERS(NOT ISBLANK(FactSales[PromotionID])))
+
+// Folder: 10 - Promotions and Data Quality; NEW
+// Sales rows with null original PromotionID; approved nonpromotional meaning.
+Non-Promotion Sales =
+CALCULATE([Recorded Sales Amount],KEEPFILTERS(ISBLANK(FactSales[PromotionID])))
+
+// Folder: 10 - Promotions and Data Quality; NEW
+// Associated amount share of visible recorded sales, including warned records.
+Promotion Sales Contribution % =
+DIVIDE([Promotion-Associated Sales],[Recorded Sales Amount])
+
+// Folder: 10 - Promotions and Data Quality; NEW
+// Count persisted promotion-period warning rows; may overlap discount warning rows.
+Promotion Date Inconsistency Count =
+CALCULATE(COUNTROWS(FactSales),KEEPFILTERS(FactSales[PromotionPeriodWarning]=TRUE()))
+
+// Folder: 10 - Promotions and Data Quality; NEW
+// Count persisted promotion-discount warning rows; do not add component counts as union.
+Promotion Discount Inconsistency Count =
+CALCULATE(COUNTROWS(FactSales),KEEPFILTERS(FactSales[PromotionDiscountWarning]=TRUE()))
+
+// Folder: 11 - Forecasting; NEW
+// Average recorded monthly sales over last 3 fully observed calendar months through selected cutoff; no incomplete months, not daily moving average.
+Rolling 3-Month Average Sales =
+VAR e=[KPI Last Complete Month End] VAR s=EOMONTH(e,-3)+1
+RETURN IF(NOT ISBLANK(e) && s>=[KPI Data Start Date],DIVIDE(CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)),3))
+
+// Folder: 11 - Forecasting; NEW
+// Average recorded monthly sales over last 6 fully observed calendar months through selected cutoff; no incomplete months, not daily moving average.
+Rolling 6-Month Average Sales =
+VAR e=[KPI Last Complete Month End] VAR s=EOMONTH(e,-6)+1
+RETURN IF(NOT ISBLANK(e) && s>=[KPI Data Start Date],DIVIDE(CALCULATE([Recorded Sales Amount],REMOVEFILTERS(DimDate),DATESBETWEEN(DimDate[Date],s,e)),6))
+
+// Folder: 11 - Forecasting; NEW
+// Exploratory next-month flat baseline from trailing three complete months. Six-month historical holdout validated separately; not a production predictive model. Use cutoff label, not a future date-axis claim.
+Next-Month Forecast Baseline =
+[Rolling 3-Month Average Sales]

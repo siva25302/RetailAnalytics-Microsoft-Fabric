@@ -1,0 +1,4 @@
+CustomerID,CustomerName,Gender,Age,City,State,Country,SignupDate,Segment
+DEMO-C01,Demo Customer 01,,,Chennai,Tamil Nadu,India,2024-01-01T00:00:00,Consumer
+DEMO-C02,Demo Customer 02,,,Bengaluru,Karnataka,India,2024-02-01T00:00:00,Corporate
+DEMO-C03,Demo Customer 03,,,Chennai,Tamil Nadu,India,2025-05-01T00:00:00,Home Office
